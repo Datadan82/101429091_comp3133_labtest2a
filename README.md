@@ -150,4 +150,4 @@ Repository: `https://github.com/Datadan82/101429091-lab-test2-comp3133`
 
 ---
 
-*Developed by Hamzah Afez — George Brown College — COMP3133*
+*Developed by Hamzah Hafez — George Brown College — COMP3133*
