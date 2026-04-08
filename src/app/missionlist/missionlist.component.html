@@ -1,0 +1,163 @@
+<!-- src/app/missionlist/missionlist.component.html -->
+<!-- Displays the full list of SpaceX launches -->
+<!-- COMP3133 Lab Test 2 - Student ID: 101429091 -->
+
+<div class="page-container">
+
+  <!-- Page Heading -->
+  <div class="section-heading">
+    <h1 class="glow-text">SpaceX Mission Launch List</h1>
+  </div>
+  <p class="subtitle text-muted">All SpaceX launches via the r/SpaceX REST API v3</p>
+
+  <!-- Loading Spinner -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="spinner-wrap">
+      <mat-progress-spinner mode="indeterminate" diameter="56" strokeWidth="3"></mat-progress-spinner>
+      <span class="loading-text font-mono">FETCHING LAUNCHES...</span>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div class="error-state" *ngIf="error && !loading">
+    <mat-icon class="error-icon">satellite_alt</mat-icon>
+    <h3>Connection Lost</h3>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Mission List -->
+  <div class="mission-list" *ngIf="!loading && !error">
+
+    <mat-card
+      class="mission-card animate-in"
+      *ngFor="let m of missions; trackBy: trackByFlight; let i = index"
+      [style.animation-delay]="(i * 25) + 'ms'"
+      (click)="viewDetails(m)"
+      [matTooltip]="'View details for ' + m.mission_name"
+      matTooltipPosition="right">
+
+      <mat-card-content class="card-inner">
+
+        <!-- Mission Patch -->
+        <div class="patch-wrap">
+          <img
+            *ngIf="m.links.mission_patch_small"
+            [src]="m.links.mission_patch_small"
+            [alt]="m.mission_name + ' mission patch'"
+            class="patch-img"
+            loading="lazy" />
+          <div class="patch-placeholder" *ngIf="!m.links.mission_patch_small">
+            <mat-icon>rocket_launch</mat-icon>
+          </div>
+          <span class="flight-badge font-mono">#{{ m.flight_number }}</span>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body">
+
+          <!-- Top row: name + year + status -->
+          <div class="card-top-row">
+            <div class="name-block">
+              <h2 class="mission-name">{{ m.mission_name }}</h2>
+              <span class="launch-year font-mono accent-cyan">{{ m.launch_year }}</span>
+            </div>
+            <span
+              class="tag"
+              [ngClass]="{
+                'success': m.launch_success === true,
+                'fail':    m.launch_success === false,
+                'neutral': m.launch_success === null || m.launch_success === undefined
+              }">
+              {{ m.launch_success === true ? 'SUCCESS' : m.launch_success === false ? 'FAILED' : 'UPCOMING' }}
+            </span>
+          </div>
+
+          <!-- Details text -->
+          <p class="details-text" *ngIf="m.details">{{ m.details }}</p>
+          <p class="details-text text-muted" *ngIf="!m.details">
+            <em>No mission details available.</em>
+          </p>
+
+          <mat-divider class="card-divider"></mat-divider>
+
+          <!-- Rocket info row -->
+          <div class="meta-section">
+            <div class="meta-item">
+              <mat-icon class="meta-icon">settings</mat-icon>
+              <div>
+                <span class="meta-label">Rocket</span>
+                <span class="meta-value">{{ m.rocket.rocket_name }}</span>
+              </div>
+            </div>
+            <div class="meta-item">
+              <mat-icon class="meta-icon">category</mat-icon>
+              <div>
+                <span class="meta-label">Type</span>
+                <span class="meta-value">{{ m.rocket.rocket_type }}</span>
+              </div>
+            </div>
+            <div class="meta-item" *ngIf="m.launch_site">
+              <mat-icon class="meta-icon">place</mat-icon>
+              <div>
+                <span class="meta-label">Launch Site</span>
+                <span class="meta-value">{{ m.launch_site.site_name }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- External links (prevent card click) -->
+          <div class="links-row" (click)="$event.stopPropagation()">
+            <span class="links-label text-muted">Links:</span>
+
+            <a
+              *ngIf="m.links.article_link"
+              [href]="m.links.article_link"
+              target="_blank"
+              rel="noopener noreferrer"
+              mat-icon-button
+              matTooltip="Read Article">
+              <mat-icon>article</mat-icon>
+            </a>
+
+            <a
+              *ngIf="m.links.wikipedia"
+              [href]="m.links.wikipedia"
+              target="_blank"
+              rel="noopener noreferrer"
+              mat-icon-button
+              matTooltip="Wikipedia">
+              <mat-icon>language</mat-icon>
+            </a>
+
+            <a
+              *ngIf="m.links.video_link"
+              [href]="m.links.video_link"
+              target="_blank"
+              rel="noopener noreferrer"
+              mat-icon-button
+              matTooltip="Watch Video">
+              <mat-icon>smart_display</mat-icon>
+            </a>
+
+            <span *ngIf="!m.links.article_link && !m.links.wikipedia && !m.links.video_link"
+                  class="text-muted" style="font-size:0.78rem;">None available</span>
+
+            <!-- View Details arrow -->
+            <span style="flex:1"></span>
+            <button mat-icon-button matTooltip="Full Details" (click)="viewDetails(m); $event.stopPropagation()">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div><!-- end mission-list -->
+
+  <!-- Count footer -->
+  <p class="count-footer text-muted font-mono" *ngIf="!loading && !error">
+    {{ missions.length }} missions loaded
+  </p>
+
+</div>

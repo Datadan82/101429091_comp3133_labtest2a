@@ -1,0 +1,167 @@
+<!-- src/app/missionfilter/missionfilter.component.html -->
+<!-- Filter/Search missions by launch year -->
+<!-- COMP3133 Lab Test 2 - Student ID: 101429091 -->
+
+<div class="page-container">
+
+  <!-- Heading -->
+  <div class="section-heading">
+    <h1 class="glow-text">Filter by Launch Year</h1>
+  </div>
+  <p class="subtitle text-muted">
+    Select a year to load missions via <span class="font-mono accent-cyan">/launches?launch_year=YYYY</span>
+  </p>
+
+  <!-- Initial loading (fetching year list) -->
+  <div class="loading-overlay" *ngIf="initialLoading">
+    <div class="spinner-wrap">
+      <mat-progress-spinner mode="indeterminate" diameter="50" strokeWidth="3"></mat-progress-spinner>
+      <span class="loading-text font-mono">LOADING YEARS...</span>
+    </div>
+  </div>
+
+  <!-- Filter Controls -->
+  <div class="filter-bar" *ngIf="!initialLoading">
+    <mat-form-field appearance="fill" class="year-select">
+      <mat-label>
+        <mat-icon style="vertical-align:middle;font-size:1rem;">calendar_today</mat-icon>
+        Launch Year
+      </mat-label>
+      <mat-select [(ngModel)]="selectedYear" (ngModelChange)="onYearChange()">
+        <mat-option value="">— Select a Year —</mat-option>
+        <mat-option *ngFor="let y of allYears" [value]="y">{{ y }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button
+      mat-stroked-button
+      class="clear-btn"
+      *ngIf="selectedYear"
+      (click)="clearFilter()"
+      matTooltip="Clear filter">
+      <mat-icon>close</mat-icon> Clear
+    </button>
+
+    <!-- Results count chip -->
+    <div class="results-badge font-mono" *ngIf="missions.length > 0 && !loading">
+      <mat-icon style="font-size:1rem;vertical-align:middle;">check_circle</mat-icon>
+      {{ missions.length }} mission{{ missions.length !== 1 ? 's' : '' }} in {{ selectedYear }}
+    </div>
+  </div>
+
+  <!-- Results loading -->
+  <div class="loading-overlay" *ngIf="loading && !initialLoading">
+    <div class="spinner-wrap">
+      <mat-progress-spinner mode="indeterminate" diameter="50" strokeWidth="3"></mat-progress-spinner>
+      <span class="loading-text font-mono">FILTERING MISSIONS...</span>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div class="error-state" *ngIf="error && !loading && !initialLoading">
+    <mat-icon class="error-icon">error_outline</mat-icon>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Empty prompt (no year selected) -->
+  <div class="empty-prompt" *ngIf="!selectedYear && !initialLoading && !loading">
+    <div class="prompt-inner">
+      <mat-icon class="prompt-icon">filter_list</mat-icon>
+      <h2>Select a Launch Year</h2>
+      <p>Choose from {{ allYears.length }} available years ({{ allYears[0] }}–{{ allYears[allYears.length - 1] }})</p>
+      <div class="year-pills">
+        <button
+          mat-stroked-button
+          class="year-pill"
+          *ngFor="let y of allYears"
+          (click)="selectedYear = y; onYearChange()">
+          {{ y }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Grid Results -->
+  <div class="filter-grid" *ngIf="missions.length > 0 && !loading">
+    <mat-card
+      class="filter-card animate-in"
+      *ngFor="let m of missions; trackBy: trackByFlight; let i = index"
+      [style.animation-delay]="(i * 50) + 'ms'"
+      (click)="viewDetails(m)"
+      matTooltip="View full details">
+
+      <mat-card-content class="filter-card-content">
+
+        <!-- Mission Patch -->
+        <div class="patch-area">
+          <img
+            *ngIf="m.links.mission_patch_small"
+            [src]="m.links.mission_patch_small"
+            [alt]="m.mission_name + ' patch'"
+            class="filter-patch"
+            loading="lazy" />
+          <div class="no-patch-box" *ngIf="!m.links.mission_patch_small">
+            <mat-icon>rocket</mat-icon>
+          </div>
+        </div>
+
+        <!-- Mission Name & Flight # -->
+        <h3 class="filter-name">
+          {{ m.mission_name }}
+          <span class="font-mono text-muted" style="font-size:0.7rem;">#{{ m.flight_number }}</span>
+        </h3>
+
+        <mat-divider style="margin: 0.5rem 0; border-color: var(--card-border);"></mat-divider>
+
+        <!-- Meta Info (matches sample screen layout) -->
+        <div class="filter-meta">
+          <div class="filter-meta-row">
+            <span class="fm-label">Mission Ids</span>
+            <span class="fm-value font-mono">{{ m.mission_id && m.mission_id.length ? m.mission_id.join(', ') : '—' }}</span>
+          </div>
+          <div class="filter-meta-row">
+            <span class="fm-label">Launch Year</span>
+            <span class="fm-value accent-cyan">{{ m.launch_year }}</span>
+          </div>
+          <div class="filter-meta-row">
+            <span class="fm-label">Successful Launch</span>
+            <span class="fm-value">
+              <span class="tag" [ngClass]="{
+                'success': m.launch_success === true,
+                'fail':    m.launch_success === false,
+                'neutral': m.launch_success === null || m.launch_success === undefined
+              }">
+                {{ m.launch_success === true ? 'Yes' : m.launch_success === false ? 'No' : 'N/A' }}
+              </span>
+            </span>
+          </div>
+          <div class="filter-meta-row">
+            <span class="fm-label">Rocket</span>
+            <span class="fm-value">{{ m.rocket.rocket_name }}</span>
+          </div>
+          <div class="filter-meta-row">
+            <span class="fm-label">Rocket Type</span>
+            <span class="fm-value">{{ m.rocket.rocket_type }}</span>
+          </div>
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- No results for chosen year -->
+  <div class="empty-prompt"
+       *ngIf="selectedYear && missions.length === 0 && !loading && !error && !initialLoading">
+    <div class="prompt-inner">
+      <mat-icon class="prompt-icon">search_off</mat-icon>
+      <h2>No Missions Found</h2>
+      <p>No SpaceX launches recorded for <strong class="accent-cyan">{{ selectedYear }}</strong>.</p>
+    </div>
+  </div>
+
+  <!-- Footer attribution (matches sample screen) -->
+  <p class="footer-credit font-mono text-muted" *ngIf="!loading && !initialLoading">
+    Developed By — <span class="accent-cyan">Hamzah Afez — 101429091</span>
+  </p>
+
+</div>

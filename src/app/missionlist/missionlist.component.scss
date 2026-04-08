@@ -1,0 +1,239 @@
+// src/app/missionlist/missionlist.component.scss
+// Styles for the Mission List page
+// COMP3133 Lab Test 2 - Student ID: 101429091
+
+.subtitle {
+  font-size: 0.85rem;
+  margin-top: -0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+// ---- Spinner ----
+.spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.loading-text {
+  font-size: 0.78rem;
+  color: var(--accent-cyan);
+  letter-spacing: 0.15em;
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+// ---- Error ----
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 4rem 1rem;
+  text-align: center;
+  color: #ff5050;
+  .error-icon { font-size: 3rem !important; opacity: 0.6; }
+  h3 { font-family: var(--font-display); font-size: 1.1rem; }
+  p  { color: var(--text-muted); font-size: 0.85rem; }
+}
+
+// ---- Mission List ----
+.mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+// ---- Card ----
+.mission-card {
+  cursor: pointer;
+  border-radius: 6px !important;
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-orange));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 6px 0 0 6px;
+  }
+
+  &:hover::before { opacity: 1; }
+}
+
+.card-inner {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1rem 1rem 0.75rem !important;
+  align-items: flex-start;
+}
+
+// ---- Patch ----
+.patch-wrap {
+  flex-shrink: 0;
+  position: relative;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.patch-img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: rgba(0,0,0,0.3);
+  padding: 4px;
+  transition: filter 0.3s;
+  .mission-card:hover & {
+    filter: drop-shadow(0 0 10px rgba(0,212,255,0.5));
+  }
+}
+
+.patch-placeholder {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: rgba(0,0,0,0.3);
+  mat-icon { color: var(--text-muted); font-size: 1.8rem !important; }
+}
+
+.flight-badge {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+// ---- Card body ----
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.name-block { min-width: 0; }
+
+.mission-name {
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  color: var(--text-primary);
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 400px;
+}
+
+.launch-year {
+  font-size: 0.75rem;
+  display: block;
+}
+
+.details-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 0.6rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-divider {
+  margin: 0.6rem 0 !important;
+  border-color: var(--card-border) !important;
+}
+
+// ---- Meta section ----
+.meta-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.meta-icon {
+  font-size: 0.95rem !important;
+  color: var(--accent-cyan);
+  margin-top: 2px;
+}
+
+.meta-label {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.meta-value {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+// ---- Links row ----
+.links-row {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+
+  a, button {
+    color: var(--text-muted) !important;
+    width: 30px !important;
+    height: 30px !important;
+    line-height: 30px !important;
+    mat-icon { font-size: 1rem !important; }
+    &:hover { color: var(--accent-cyan) !important; }
+  }
+}
+
+.links-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  margin-right: 0.25rem;
+}
+
+// ---- Footer ----
+.count-footer {
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--card-border);
+}
